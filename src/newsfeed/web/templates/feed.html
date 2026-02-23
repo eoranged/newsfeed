@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% block title %}Feed - Newsfeed{% endblock %}
+{% block content %}
+<div class="feed-header">
+    <h1>Your Feed</h1>
+    <div class="filters">
+        <div class="filter-group">
+            <label>Source:</label>
+            <a href="/" class="filter-chip {% if not current_source %}active{% endif %}">All</a>
+            <a href="/?source=hackernews{% if current_tag %}&tag={{ current_tag }}{% endif %}"
+               class="filter-chip {% if current_source == 'hackernews' %}active{% endif %}">HackerNews</a>
+            <a href="/?source=rss{% if current_tag %}&tag={{ current_tag }}{% endif %}"
+               class="filter-chip {% if current_source == 'rss' %}active{% endif %}">RSS</a>
+            <a href="/?source=reddit{% if current_tag %}&tag={{ current_tag }}{% endif %}"
+               class="filter-chip {% if current_source == 'reddit' %}active{% endif %}">Reddit</a>
+        </div>
+        {% if all_tags %}
+        <div class="filter-group">
+            <label>Tags:</label>
+            <a href="/?{% if current_source %}source={{ current_source }}{% endif %}"
+               class="filter-chip {% if not current_tag %}active{% endif %}">All</a>
+            {% for t in all_tags %}
+            <a href="/?tag={{ t }}{% if current_source %}&source={{ current_source }}{% endif %}"
+               class="filter-chip {% if current_tag == t %}active{% endif %}">{{ t }}</a>
+            {% endfor %}
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+{% if items %}
+<div class="news-list">
+    {% for ui in items %}
+    {% set item = ui.news_item %}
+    <article class="news-card">
+        <div class="news-header">
+            <span class="source-badge {{ item.source_type }}">{{ item.source_type }}</span>
+            {% if item.score %}
+            <span class="score">{{ item.score }} pts</span>
+            {% endif %}
+            {% if item.published_at %}
+            <time class="time">{{ item.published_at.strftime('%Y-%m-%d %H:%M') }}</time>
+            {% endif %}
+        </div>
+        <h2 class="news-title">
+            <a href="{{ item.url }}" target="_blank" rel="noopener">{{ item.title }}</a>
+        </h2>
+        {% if item.summary %}
+        <p class="news-summary">{{ item.summary }}</p>
+        {% endif %}
+        <div class="news-footer">
+            <div class="news-tags">
+                {% for tag in item.tags | tojson | fromjson if item.tags %}
+                <a href="/?tag={{ tag }}{% if current_source %}&source={{ current_source }}{% endif %}"
+                   class="tag">{{ tag }}</a>
+                {% endfor %}
+            </div>
+            <button class="btn-like {% if ui.liked %}liked{% endif %}"
+                    hx-post="/news/{{ item.id }}/like"
+                    hx-swap="outerHTML"
+                    hx-target="this">
+                {% if ui.liked %}&#9829;{% else %}&#9825;{% endif %}
+            </button>
+        </div>
+    </article>
+    {% endfor %}
+</div>
+
+<div class="pagination">
+    {% if page > 1 %}
+    <a href="/?page={{ page - 1 }}{% if current_tag %}&tag={{ current_tag }}{% endif %}{% if current_source %}&source={{ current_source }}{% endif %}"
+       class="btn">Previous</a>
+    {% endif %}
+    {% if has_next %}
+    <a href="/?page={{ page + 1 }}{% if current_tag %}&tag={{ current_tag }}{% endif %}{% if current_source %}&source={{ current_source }}{% endif %}"
+       class="btn">Next</a>
+    {% endif %}
+</div>
+{% else %}
+<div class="empty-state">
+    <p>No news items yet. <a href="/sources">Configure your sources</a> and wait for the first aggregation run.</p>
+</div>
+{% endif %}
+{% endblock %}

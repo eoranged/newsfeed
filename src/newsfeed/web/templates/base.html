@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Newsfeed{% endblock %}</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <script src="https://unpkg.com/htmx.org@2.0.4"></script>
+</head>
+<body>
+    {% if user is defined and user %}
+    <nav class="navbar">
+        <div class="nav-left">
+            <a href="/" class="nav-brand">Newsfeed</a>
+            <a href="/" class="nav-link">Feed</a>
+            <a href="/liked" class="nav-link">Liked</a>
+            <a href="/sources" class="nav-link">Sources</a>
+            <a href="/profile" class="nav-link">Profile</a>
+        </div>
+        <div class="nav-right">
+            <span class="nav-user">{{ user.username }}</span>
+            <a href="/logout" class="nav-link">Logout</a>
+        </div>
+    </nav>
+    {% endif %}
+    <main class="container">
+        {% block content %}{% endblock %}
+    </main>
+</body>
+</html>

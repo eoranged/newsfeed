@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}Liked - Newsfeed{% endblock %}
+{% block content %}
+<div class="feed-header">
+    <h1>Liked News</h1>
+    <form method="get" action="/liked" class="search-form">
+        <input type="text" name="q" value="{{ search_query }}" placeholder="Search liked news..." class="search-input">
+        <button type="submit" class="btn btn-primary">Search</button>
+        {% if search_query %}
+        <a href="/liked" class="btn">Clear</a>
+        {% endif %}
+    </form>
+</div>
+
+{% if items %}
+<div class="news-list">
+    {% for ui in items %}
+    {% set item = ui.news_item %}
+    <article class="news-card">
+        <div class="news-header">
+            <span class="source-badge {{ item.source_type }}">{{ item.source_type }}</span>
+            {% if item.score %}
+            <span class="score">{{ item.score }} pts</span>
+            {% endif %}
+            {% if item.published_at %}
+            <time class="time">{{ item.published_at.strftime('%Y-%m-%d %H:%M') }}</time>
+            {% endif %}
+        </div>
+        <h2 class="news-title">
+            <a href="{{ item.url }}" target="_blank" rel="noopener">{{ item.title }}</a>
+        </h2>
+        {% if item.summary %}
+        <p class="news-summary">{{ item.summary }}</p>
+        {% endif %}
+        <div class="news-footer">
+            <div class="news-tags">
+                {% for tag in item.tags | tojson | fromjson if item.tags %}
+                <span class="tag">{{ tag }}</span>
+                {% endfor %}
+            </div>
+            <button class="btn-like liked"
+                    hx-post="/news/{{ item.id }}/like"
+                    hx-swap="outerHTML"
+                    hx-target="this">
+                &#9829;
+            </button>
+        </div>
+    </article>
+    {% endfor %}
+</div>
+
+<div class="pagination">
+    {% if page > 1 %}
+    <a href="/liked?page={{ page - 1 }}{% if search_query %}&q={{ search_query }}{% endif %}"
+       class="btn">Previous</a>
+    {% endif %}
+    {% if has_next %}
+    <a href="/liked?page={{ page + 1 }}{% if search_query %}&q={{ search_query }}{% endif %}"
+       class="btn">Next</a>
+    {% endif %}
+</div>
+{% else %}
+<div class="empty-state">
+    {% if search_query %}
+    <p>No liked news matching "{{ search_query }}".</p>
+    {% else %}
+    <p>You haven't liked any news yet. Browse your <a href="/">feed</a> and like articles to save them here.</p>
+    {% endif %}
+</div>
+{% endif %}
+{% endblock %}

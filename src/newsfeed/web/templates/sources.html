@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block title %}Sources - Newsfeed{% endblock %}
+{% block content %}
+<div class="feed-header">
+    <h1>News Sources</h1>
+</div>
+
+<div class="card">
+    <h2>Add Source</h2>
+    <form method="post" action="/sources/add" class="source-form">
+        <div class="form-row">
+            <div class="form-group">
+                <label for="source_type">Type</label>
+                <select id="source_type" name="source_type" onchange="updateConfigHint()">
+                    <option value="hackernews">HackerNews</option>
+                    <option value="rss">RSS Feed</option>
+                    <option value="reddit">Reddit</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="name">Name</label>
+                <input type="text" id="name" name="name" required placeholder="e.g. Tech News">
+            </div>
+        </div>
+        <div class="form-group">
+            <label for="config_json">Configuration (JSON)</label>
+            <textarea id="config_json" name="config_json" rows="3" placeholder='{"feed": "top", "limit": 50}'></textarea>
+            <small id="config_hint" class="hint">HN: {"feed": "top|new|best|ask|show", "limit": 50}</small>
+        </div>
+        <button type="submit" class="btn btn-primary">Add Source</button>
+    </form>
+</div>
+
+{% if sources %}
+<div class="source-list">
+    {% for source in sources %}
+    <div class="source-card">
+        <div class="source-info">
+            <span class="source-badge {{ source.source_type }}">{{ source.source_type }}</span>
+            <strong>{{ source.name }}</strong>
+            <code class="source-config">{{ source.config }}</code>
+        </div>
+        <div class="source-actions">
+            <button class="btn btn-small {% if source.enabled %}btn-success{% else %}btn-muted{% endif %}"
+                    hx-post="/sources/{{ source.id }}/toggle"
+                    hx-swap="outerHTML"
+                    hx-target="closest .source-card">
+                {% if source.enabled %}Enabled{% else %}Disabled{% endif %}
+            </button>
+            <form method="post" action="/sources/{{ source.id }}/delete" style="display:inline"
+                  onsubmit="return confirm('Delete this source?')">
+                <button type="submit" class="btn btn-small btn-danger">Delete</button>
+            </form>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="empty-state">
+    <p>No sources configured yet. Add your first source above to start aggregating news.</p>
+</div>
+{% endif %}
+
+<script>
+function updateConfigHint() {
+    const type = document.getElementById('source_type').value;
+    const hint = document.getElementById('config_hint');
+    const textarea = document.getElementById('config_json');
+    const hints = {
+        hackernews: 'HN: {"feed": "top|new|best|ask|show", "limit": 50}',
+        rss: 'RSS: {"url": "https://example.com/feed.xml", "limit": 50}',
+        reddit: 'Reddit: {"subreddit": "programming", "sort": "hot|new|top|rising", "limit": 50}'
+    };
+    const defaults = {
+        hackernews: '{"feed": "top", "limit": 50}',
+        rss: '{"url": "", "limit": 50}',
+        reddit: '{"subreddit": "programming", "sort": "hot", "limit": 50}'
+    };
+    hint.textContent = hints[type] || '';
+    if (!textarea.value || textarea.value === '{}') {
+        textarea.value = defaults[type] || '{}';
+    }
+}
+</script>
+{% endblock %}
